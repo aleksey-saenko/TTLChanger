@@ -84,7 +84,7 @@ class AdjustableValueWidget : GlanceAppWidget() {
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        provider = ImageProvider(R.drawable.ic_remove_24),
+                        provider = ImageProvider(R.drawable.rounded_remove_24),
                         contentDescription = context.getString(R.string.decrease_selected_ttl),
                         modifier = GlanceModifier.size(24.dp),
                         colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface)
@@ -122,7 +122,7 @@ class AdjustableValueWidget : GlanceAppWidget() {
                             contentAlignment = Alignment.Center
                         ) {
                             Image(
-                                provider = ImageProvider(R.drawable.ic_done_24),
+                                provider = ImageProvider(R.drawable.rounded_check_24),
                                 contentDescription = context.getString(R.string.changing_success_message),
                                 modifier = GlanceModifier.size(40.dp),
                                 colorFilter = ColorFilter.tint(
@@ -135,7 +135,7 @@ class AdjustableValueWidget : GlanceAppWidget() {
                         }
 
                         WidgetState.Error -> Image(
-                            provider = ImageProvider(R.drawable.ic_cancel_24),
+                            provider = ImageProvider(R.drawable.rounded_cancel_fill1_24),
                             contentDescription = context.getString(R.string.changing_failure_message),
                             modifier = GlanceModifier.size(40.dp),
                             colorFilter = ColorFilter.tint(
@@ -161,7 +161,7 @@ class AdjustableValueWidget : GlanceAppWidget() {
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
-                        provider = ImageProvider(R.drawable.ic_add_24),
+                        provider = ImageProvider(R.drawable.rounded_add_24),
                         contentDescription = context.getString(R.string.increase_selected_ttl),
                         modifier = GlanceModifier.size(24.dp),
                         colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface)

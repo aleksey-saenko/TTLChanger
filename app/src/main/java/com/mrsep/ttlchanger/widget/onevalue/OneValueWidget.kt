@@ -94,7 +94,7 @@ class OneValueWidget : GlanceAppWidget() {
                 }
 
                 WidgetState.Success -> Image(
-                    provider = ImageProvider(R.drawable.ic_done_24),
+                    provider = ImageProvider(R.drawable.rounded_check_24),
                     contentDescription = context.getString(R.string.changing_success_message),
                     modifier = GlanceModifier.size(40.dp),
                     colorFilter = ColorFilter.tint(
@@ -106,7 +106,7 @@ class OneValueWidget : GlanceAppWidget() {
                 )
 
                 WidgetState.Error -> Image(
-                    provider = ImageProvider(R.drawable.ic_cancel_24),
+                    provider = ImageProvider(R.drawable.rounded_cancel_fill1_24),
                     contentDescription = context.getString(R.string.changing_failure_message),
                     modifier = GlanceModifier.size(40.dp),
                     colorFilter = ColorFilter.tint(

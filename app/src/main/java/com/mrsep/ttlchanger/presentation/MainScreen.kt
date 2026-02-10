@@ -22,9 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -93,7 +90,7 @@ fun MainScreen(
                 actions = {
                     IconButton(onClick = { preferencesDialogVisible = true }) {
                         Icon(
-                            imageVector = Icons.Default.Settings,
+                            painter = painterResource(R.drawable.rounded_settings_24),
                             contentDescription = stringResource(R.string.open_preferences)
                         )
                     }
@@ -161,7 +158,7 @@ private fun ValueInputBlock(
             modifier = Modifier.weight(1f, false),
             label = { Text(text = stringResource(R.string.enter_value)) },
             keyboardOptions = KeyboardOptions(
-                autoCorrect = false,
+                autoCorrectEnabled = false,
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
             ),
@@ -185,7 +182,7 @@ private fun ValueInputBlock(
             interactionSource = decInteractionSrc
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_remove_24),
+                painter = painterResource(R.drawable.rounded_remove_24),
                 contentDescription = stringResource(R.string.decrease_selected_ttl)
             )
         }
@@ -195,7 +192,7 @@ private fun ValueInputBlock(
             interactionSource = incInteractionSrc
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_add_24),
+                painter = painterResource(R.drawable.rounded_add_24),
                 contentDescription = stringResource(R.string.increase_selected_ttl)
             )
         }
@@ -292,7 +289,7 @@ private fun ResultMessageCard(
                     modifier = Modifier.padding(4.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Close,
+                        painter = painterResource(R.drawable.rounded_close_24),
                         contentDescription = stringResource(R.string.dismiss_result_message)
                     )
                 }

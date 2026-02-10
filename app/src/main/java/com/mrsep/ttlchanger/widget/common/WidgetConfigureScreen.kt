@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -66,7 +64,7 @@ fun WidgetConfigureScreen(
             navigationIcon = {
                 IconButton(onClick = onBackPressed) {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        painter = painterResource(R.drawable.rounded_arrow_back_24),
                         contentDescription = stringResource(R.string.navigate_back)
                     )
                 }
@@ -93,7 +91,7 @@ fun WidgetConfigureScreen(
                     onClick = { selectedTtl = selectedTtl.dec().coerceAtLeast(1) }
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_remove_24),
+                        painter = painterResource(R.drawable.rounded_remove_24),
                         contentDescription = stringResource(R.string.decrease_selected_ttl)
                     )
                 }
@@ -102,7 +100,7 @@ fun WidgetConfigureScreen(
                     onClick = { selectedTtl = selectedTtl.inc().coerceAtMost(255) }
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_add_24),
+                        painter = painterResource(R.drawable.rounded_add_24),
                         contentDescription = stringResource(R.string.increase_selected_ttl)
                     )
                 }
