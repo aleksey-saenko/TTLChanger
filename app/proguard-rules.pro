@@ -31,3 +31,7 @@
 
 # TODO https://issuetracker.google.com/issues/488790212
 -keep class * extends androidx.glance.appwidget.action.ActionCallback { <init>(); }
+
+# TODO https://issuetracker.google.com/issues/371791302 and
+#      https://issuetracker.google.com/issues/352263204
+-keep public class * extends androidx.glance.appwidget.GlanceAppWidget { *; }

@@ -10,6 +10,7 @@ import com.mrsep.ttlchanger.DiContainer
 import com.mrsep.ttlchanger.data.TtlOperationResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlin.time.Duration.Companion.seconds
 
 val actionKeyTtl = ActionParameters.Key<Int>("key_ttl")
 
@@ -45,7 +46,7 @@ abstract class WriteTtlActionBase : ActionCallback {
     }
 
     companion object {
-        private const val RESULT_RESET_DELAY = 2_000L
+        private val RESULT_RESET_DELAY = 2.seconds
     }
 
 }

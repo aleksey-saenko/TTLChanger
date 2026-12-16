@@ -32,4 +32,5 @@
     <string name="invalid_value">Invalid value (out of range 1..255)</string>
     <string name="format_error_return_code">Error return code (%d)</string>
     <string name="dismiss_result_message">Dismiss result message</string>
+    <string name="copy">Copy</string>
 </resources>

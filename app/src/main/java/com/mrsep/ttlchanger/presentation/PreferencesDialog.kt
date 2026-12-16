@@ -50,7 +50,6 @@ internal fun PreferencesDialog(
                 ) {
                     Text(
                         text = stringResource(R.string.enable_support_ipv6),
-                        style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f)
                     )
                     Switch(
@@ -67,7 +66,6 @@ internal fun PreferencesDialog(
                 ) {
                     Text(
                         text = stringResource(R.string.apply_ttl_on_boot),
-                        style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.weight(1f)
                     )
                     Switch(

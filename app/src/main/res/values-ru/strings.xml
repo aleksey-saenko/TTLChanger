@@ -33,4 +33,5 @@
     <string name="invalid_value">Неверное значение (вне диапазона 1..255)</string>
     <string name="format_error_return_code">Код возврата, указывающий на ошибку (%d)</string>
     <string name="dismiss_result_message">Закрыть сообщение о результате</string>
+    <string name="copy">Копировать</string>
 </resources>

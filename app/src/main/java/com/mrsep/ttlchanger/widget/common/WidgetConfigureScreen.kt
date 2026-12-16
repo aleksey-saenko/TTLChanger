@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,7 +40,6 @@ data class WidgetConfigUiState(
     val editMode: Boolean
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetConfigureScreen(
     onBackPressed: () -> Unit,

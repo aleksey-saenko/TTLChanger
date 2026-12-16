@@ -1,5 +1,6 @@
 package com.mrsep.ttlchanger.presentation
 
+import android.content.ClipData
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -21,11 +23,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,12 +41,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -57,8 +63,9 @@ import com.mrsep.ttlchanger.data.TtlOperationResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     viewModel: MainViewModel = viewModel(factory = MainViewModel.Factory)
@@ -109,6 +116,7 @@ fun MainScreen(
                     onActionDone = focusManager::clearFocus,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(end = 12.dp)
                         .padding(top = 16.dp)
                 )
                 ActionButtonsBlock(
@@ -117,15 +125,18 @@ fun MainScreen(
                     inProgress = uiState.inProgress,
                     modifier = Modifier.padding(top = 24.dp)
                 )
-                val resultMessage = uiState.lastOperation?.getMessage(uiState.ipv6Enabled)
+
                 Crossfade(
-                    targetState = resultMessage,
+                    targetState = uiState.lastOperation,
                     animationSpec = tween(200),
                     label = "ResultCard"
-                ) { message ->
-                    message?.let {
+                ) { lastOperation ->
+                    lastOperation?.let {
+                        val message = lastOperation.getMessage(uiState.ipv6Enabled)
+                        val isSuccess = lastOperation.result is TtlOperationResult.Success
                         ResultMessageCard(
                             message = message,
+                            isSuccess = isSuccess,
                             onDismiss = viewModel::resetLastOperation,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -155,7 +166,7 @@ private fun ValueInputBlock(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.weight(1f, false),
+            modifier = Modifier.weight(1f),
             label = { Text(text = stringResource(R.string.enter_value)) },
             keyboardOptions = KeyboardOptions(
                 autoCorrectEnabled = false,
@@ -186,7 +197,6 @@ private fun ValueInputBlock(
                 contentDescription = stringResource(R.string.decrease_selected_ttl)
             )
         }
-        Spacer(modifier = Modifier.width(8.dp))
         FilledTonalIconButton(
             onClick = {},
             interactionSource = incInteractionSrc
@@ -204,13 +214,13 @@ private suspend fun Flow<Interaction>.setRepeatingAction(action: () -> Unit) {
     collectLatest { interaction ->
         when (interaction) {
             is PressInteraction.Press -> {
-                delay(250)
+                delay(250.milliseconds)
                 longPressMode = true
-                var delay = 260L
+                var delay = 260.milliseconds
                 while (true) {
                     action()
                     delay(delay)
-                    if (delay > 20L) delay -= 10L
+                    if (delay > 20.milliseconds) delay -= 10.milliseconds
                 }
             }
 
@@ -236,13 +246,13 @@ private fun ActionButtonsBlock(
     ) {
         Button(
             onClick = onWriteClick,
-            shape = MaterialTheme.shapes.large
+            shape = MaterialTheme.shapes.large,
         ) {
             Text(text = stringResource(R.string.write_cap))
         }
-        Button(
+        FilledTonalButton(
             onClick = onReadClick,
-            shape = MaterialTheme.shapes.large
+            shape = MaterialTheme.shapes.large,
         ) {
             Text(text = stringResource(R.string.read_cap))
         }
@@ -266,42 +276,74 @@ private fun ActionButtonsBlock(
 @Composable
 private fun ResultMessageCard(
     message: ResultMessage,
+    isSuccess: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val clipboard = LocalClipboard.current
+    val coroutineScope = rememberCoroutineScope()
+    var isCopying by remember { mutableStateOf(false) }
+    val textStartPadding = 4.dp
     OutlinedCard(
         shape = MaterialTheme.shapes.medium,
         modifier = modifier
     ) {
-        Column {
+        Column(Modifier.padding(12.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    text = message.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 16.dp)
-                )
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.padding(4.dp)
+                SelectionContainer(Modifier.weight(1f)) {
+                    Text(
+                        text = message.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (isSuccess) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.error
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = textStartPadding)
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                FilledTonalIconButton(
+                    onClick = {
+                        if (isCopying) return@FilledTonalIconButton
+                        isCopying = true
+                        coroutineScope.launch {
+                            val clipData = ClipData.newPlainText(
+                                "", "${message.title}\n${message.body}"
+                            )
+                            clipboard.setClipEntry(clipData.toClipEntry())
+                            isCopying = false
+                        }
+                    }
                 ) {
+                    Icon(
+                        painter = painterResource(R.drawable.rounded_content_copy_24),
+                        contentDescription = stringResource(R.string.copy)
+                    )
+                }
+                FilledTonalIconButton(onClick = onDismiss) {
                     Icon(
                         painter = painterResource(R.drawable.rounded_close_24),
                         contentDescription = stringResource(R.string.dismiss_result_message)
                     )
                 }
             }
-            Text(
-                text = message.body,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                    .horizontalScroll(rememberScrollState())
-            )
+            Spacer(Modifier.height(8.dp))
+            SelectionContainer {
+                Text(
+                    text = message.body,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = textStartPadding, bottom = 8.dp)
+                        .horizontalScroll(rememberScrollState())
+                )
+            }
         }
     }
 }
